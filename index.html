@@ -1,0 +1,886 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Homework — Flight Attendant English</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --sky1: #c8e8f8;
+  --sky2: #a8d4f0;
+  --sky3: #7bbde8;
+  --deep: #2a5f8a;
+  --deep2: #1a4060;
+  --warm: #f0f8ff;
+  --gold: #e8a840;
+  --gold2: #c88820;
+  --white: #ffffff;
+  --text: #1a3a55;
+  --text2: #4a7090;
+  --success: #2a8a5a;
+  --error: #c04040;
+  --card: rgba(255,255,255,0.82);
+  --shadow: 0 8px 40px rgba(42,95,138,0.13);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: linear-gradient(180deg, #b8dff5 0%, #d4ecf7 40%, #e8f4fb 100%);
+  min-height: 100vh;
+  color: var(--text);
+  overflow-x: hidden;
+}
+
+/* CLOUDS */
+.sky {
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  pointer-events: none; z-index: 0; overflow: hidden;
+}
+.cloud {
+  position: absolute;
+  background: white;
+  border-radius: 50px;
+  opacity: 0.75;
+  animation: drift linear infinite;
+}
+.cloud::before, .cloud::after {
+  content: '';
+  position: absolute;
+  background: white;
+  border-radius: 50%;
+}
+.c1 { width: 180px; height: 55px; top: 8%; left: -200px; animation-duration: 38s; animation-delay: 0s; }
+.c1::before { width: 80px; height: 80px; top: -35px; left: 25px; }
+.c1::after { width: 60px; height: 60px; top: -25px; left: 80px; }
+.c2 { width: 240px; height: 65px; top: 18%; left: -260px; animation-duration: 52s; animation-delay: -14s; opacity: 0.55; }
+.c2::before { width: 100px; height: 100px; top: -45px; left: 30px; }
+.c2::after { width: 75px; height: 75px; top: -32px; left: 110px; }
+.c3 { width: 140px; height: 45px; top: 5%; left: -160px; animation-duration: 44s; animation-delay: -8s; opacity: 0.65; }
+.c3::before { width: 65px; height: 65px; top: -28px; left: 20px; }
+.c3::after { width: 50px; height: 50px; top: -20px; left: 65px; }
+.c4 { width: 200px; height: 60px; top: 28%; left: -220px; animation-duration: 60s; animation-delay: -25s; opacity: 0.45; }
+.c4::before { width: 90px; height: 90px; top: -40px; left: 25px; }
+.c4::after { width: 65px; height: 65px; top: -28px; left: 95px; }
+.c5 { width: 160px; height: 50px; top: 12%; left: -180px; animation-duration: 35s; animation-delay: -5s; opacity: 0.6; }
+.c5::before { width: 70px; height: 70px; top: -30px; left: 22px; }
+.c5::after { width: 55px; height: 55px; top: -22px; left: 75px; }
+@keyframes drift { from { transform: translateX(0); } to { transform: translateX(calc(100vw + 300px)); } }
+
+/* LAYOUT */
+.app { position: relative; z-index: 1; max-width: 760px; margin: 0 auto; padding: 0 20px 60px; }
+
+/* HEADER */
+.header {
+  text-align: center;
+  padding: 48px 0 36px;
+}
+.plane-icon { font-size: 38px; display: block; margin-bottom: 10px; animation: float 4s ease-in-out infinite; }
+@keyframes float { 0%,100%{transform:translateY(0) rotate(-5deg)} 50%{transform:translateY(-8px) rotate(5deg)} }
+.header h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: 2.2rem;
+  color: var(--deep2);
+  line-height: 1.2;
+  margin-bottom: 6px;
+}
+.header p {
+  font-size: 0.95rem;
+  color: var(--text2);
+  font-weight: 300;
+}
+
+/* MODE TOGGLE */
+.mode-toggle {
+  display: flex;
+  background: rgba(255,255,255,0.6);
+  backdrop-filter: blur(10px);
+  border-radius: 50px;
+  padding: 5px;
+  margin-bottom: 32px;
+  border: 1px solid rgba(255,255,255,0.8);
+  box-shadow: var(--shadow);
+}
+.mode-btn {
+  flex: 1;
+  padding: 10px 16px;
+  border: none;
+  border-radius: 45px;
+  cursor: pointer;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 500;
+  transition: all 0.25s;
+  background: transparent;
+  color: var(--text2);
+}
+.mode-btn.active {
+  background: var(--deep);
+  color: white;
+  box-shadow: 0 4px 16px rgba(42,95,138,0.3);
+}
+
+/* CARD */
+.card {
+  background: var(--card);
+  backdrop-filter: blur(16px);
+  border-radius: 20px;
+  border: 1px solid rgba(255,255,255,0.9);
+  box-shadow: var(--shadow);
+  padding: 28px;
+  margin-bottom: 20px;
+  transition: transform 0.2s;
+}
+.card:hover { transform: translateY(-2px); }
+
+.section-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 4px 12px;
+  border-radius: 20px;
+  margin-bottom: 14px;
+}
+.label-blue { background: rgba(42,95,138,0.12); color: var(--deep); }
+.label-gold { background: rgba(232,168,64,0.18); color: var(--gold2); }
+.label-red { background: rgba(192,64,64,0.1); color: var(--error); }
+.label-green { background: rgba(42,138,90,0.1); color: var(--success); }
+
+.card h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.35rem;
+  color: var(--deep2);
+  margin-bottom: 6px;
+}
+.card p {
+  font-size: 0.88rem;
+  color: var(--text2);
+  line-height: 1.6;
+  margin-bottom: 16px;
+}
+
+/* TASK 1 — VOICE */
+.record-area {
+  background: linear-gradient(135deg, rgba(42,95,138,0.08), rgba(123,189,232,0.12));
+  border-radius: 14px;
+  border: 2px dashed rgba(42,95,138,0.25);
+  padding: 24px;
+  text-align: center;
+  margin-bottom: 16px;
+}
+.record-btn {
+  width: 72px; height: 72px;
+  border-radius: 50%;
+  background: var(--deep);
+  border: none;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 12px;
+  font-size: 26px;
+  transition: all 0.2s;
+  box-shadow: 0 6px 24px rgba(42,95,138,0.35);
+}
+.record-btn:hover { background: var(--deep2); transform: scale(1.08); }
+.record-btn.recording {
+  background: var(--error);
+  animation: pulse 1.2s ease-in-out infinite;
+}
+@keyframes pulse { 0%,100%{box-shadow:0 0 0 0 rgba(192,64,64,0.4)} 50%{box-shadow:0 0 0 16px rgba(192,64,64,0)} }
+.record-status { font-size: 0.85rem; color: var(--text2); }
+.timer { font-size: 1.4rem; font-weight: 500; color: var(--deep); font-variant-numeric: tabular-nums; margin: 6px 0; display: none; }
+
+.checklist-mini { list-style: none; text-align: left; margin-top: 14px; }
+.checklist-mini li {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 0.84rem; color: var(--text); padding: 5px 0;
+  border-bottom: 1px solid rgba(42,95,138,0.08);
+}
+.checklist-mini li:last-child { border: none; }
+.chk-box {
+  width: 20px; height: 20px; border-radius: 6px;
+  border: 2px solid rgba(42,95,138,0.3);
+  cursor: pointer; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; transition: all 0.15s;
+}
+.chk-box.checked { background: var(--deep); border-color: var(--deep); color: white; }
+
+/* TASK 2 — PHRASES */
+.phrase-card {
+  background: rgba(42,95,138,0.05);
+  border-radius: 12px;
+  border-left: 3px solid var(--sky3);
+  padding: 12px 16px;
+  margin-bottom: 10px;
+  font-size: 0.88rem;
+  color: var(--text);
+  line-height: 1.5;
+  transition: all 0.2s;
+}
+.phrase-card.memorized {
+  background: rgba(42,138,90,0.07);
+  border-left-color: var(--success);
+  opacity: 0.6;
+}
+.phrase-row { display: flex; gap: 10px; align-items: flex-start; }
+.phrase-text { flex: 1; }
+.mem-btn {
+  flex-shrink: 0;
+  padding: 4px 12px;
+  border-radius: 20px;
+  border: 1px solid var(--sky3);
+  background: transparent;
+  font-size: 0.75rem;
+  cursor: pointer;
+  color: var(--deep);
+  font-family: 'DM Sans', sans-serif;
+  transition: all 0.15s;
+}
+.mem-btn:hover, .mem-btn.done { background: var(--success); border-color: var(--success); color: white; }
+
+/* SUBMIT BTN */
+.submit-btn {
+  width: 100%;
+  padding: 15px;
+  background: linear-gradient(135deg, var(--deep), var(--sky3));
+  border: none;
+  border-radius: 14px;
+  color: white;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 1rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+  box-shadow: 0 6px 24px rgba(42,95,138,0.3);
+  margin-top: 8px;
+}
+.submit-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(42,95,138,0.4); }
+.submit-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+/* NAME INPUT */
+.name-input {
+  width: 100%;
+  padding: 12px 16px;
+  border-radius: 12px;
+  border: 1.5px solid rgba(42,95,138,0.2);
+  background: rgba(255,255,255,0.8);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.95rem;
+  color: var(--text);
+  outline: none;
+  transition: border 0.15s;
+  margin-bottom: 16px;
+}
+.name-input:focus { border-color: var(--deep); }
+
+/* TEXT AREA */
+.intro-textarea {
+  width: 100%;
+  min-height: 120px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  border: 1.5px solid rgba(42,95,138,0.2);
+  background: rgba(255,255,255,0.8);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.88rem;
+  color: var(--text);
+  outline: none;
+  resize: vertical;
+  transition: border 0.15s;
+  margin-bottom: 12px;
+  line-height: 1.6;
+}
+.intro-textarea:focus { border-color: var(--deep); }
+
+/* TEACHER VIEW */
+.results-empty {
+  text-align: center;
+  padding: 48px 24px;
+  color: var(--text2);
+}
+.results-empty .big-icon { font-size: 48px; display: block; margin-bottom: 12px; }
+
+.result-card {
+  background: var(--card);
+  backdrop-filter: blur(16px);
+  border-radius: 20px;
+  border: 1px solid rgba(255,255,255,0.9);
+  box-shadow: var(--shadow);
+  padding: 24px;
+  margin-bottom: 16px;
+}
+.result-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 14px;
+}
+.result-name { font-family: 'Playfair Display', serif; font-size: 1.2rem; color: var(--deep2); }
+.result-date { font-size: 0.78rem; color: var(--text2); }
+.result-score {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 14px;
+  border-radius: 20px;
+  font-size: 0.82rem;
+  font-weight: 500;
+}
+.score-high { background: rgba(42,138,90,0.12); color: var(--success); }
+.score-mid { background: rgba(232,168,64,0.15); color: var(--gold2); }
+.score-low { background: rgba(192,64,64,0.1); color: var(--error); }
+
+.result-section { margin-top: 12px; }
+.result-section-title {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text2);
+  margin-bottom: 6px;
+}
+.result-text {
+  font-size: 0.86rem;
+  color: var(--text);
+  line-height: 1.6;
+  background: rgba(42,95,138,0.05);
+  border-radius: 10px;
+  padding: 10px 14px;
+}
+.phrases-done {
+  display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px;
+}
+.phrase-tag {
+  font-size: 0.75rem;
+  padding: 3px 10px;
+  border-radius: 20px;
+  background: rgba(42,95,138,0.1);
+  color: var(--deep);
+}
+.phrase-tag.done { background: rgba(42,138,90,0.1); color: var(--success); }
+
+.ai-feedback {
+  margin-top: 14px;
+  padding: 14px;
+  background: linear-gradient(135deg, rgba(42,95,138,0.06), rgba(123,189,232,0.08));
+  border-radius: 12px;
+  border-left: 3px solid var(--sky3);
+}
+.ai-feedback-title {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--deep);
+  margin-bottom: 8px;
+  display: flex; align-items: center; gap: 6px;
+}
+.ai-feedback-text { font-size: 0.85rem; color: var(--text); line-height: 1.65; }
+.ai-loading { font-size: 0.82rem; color: var(--text2); font-style: italic; }
+
+.clear-btn {
+  padding: 8px 20px;
+  border-radius: 10px;
+  border: 1.5px solid rgba(192,64,64,0.3);
+  background: transparent;
+  color: var(--error);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.82rem;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.clear-btn:hover { background: rgba(192,64,64,0.08); }
+
+/* PROGRESS BAR */
+.progress-wrap { margin-bottom: 6px; }
+.progress-label { display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--text2); margin-bottom: 4px; }
+.progress-bar { height: 5px; background: rgba(42,95,138,0.1); border-radius: 10px; overflow: hidden; }
+.progress-fill { height: 100%; background: linear-gradient(90deg, var(--deep), var(--sky3)); border-radius: 10px; transition: width 0.4s ease; }
+
+/* SUCCESS SCREEN */
+.success-screen {
+  text-align: center;
+  padding: 40px 20px;
+  display: none;
+}
+.success-screen.show { display: block; }
+.success-plane { font-size: 56px; display: block; animation: takeoff 1s ease forwards; }
+@keyframes takeoff { from{transform:translateY(0) rotate(0)} to{transform:translateY(-20px) rotate(10deg)} }
+.success-screen h2 { font-family: 'Playfair Display', serif; font-size: 1.8rem; color: var(--deep2); margin: 16px 0 8px; }
+.success-screen p { color: var(--text2); font-size: 0.9rem; }
+
+</style>
+</head>
+<body>
+
+<div class="sky">
+  <div class="cloud c1"></div>
+  <div class="cloud c2"></div>
+  <div class="cloud c3"></div>
+  <div class="cloud c4"></div>
+  <div class="cloud c5"></div>
+</div>
+
+<div class="app">
+
+  <div class="header">
+    <span class="plane-icon">✈️</span>
+    <h1>English Homework</h1>
+    <p>Flight Attendant Exam Preparation</p>
+  </div>
+
+  <div class="mode-toggle">
+    <button class="mode-btn active" onclick="switchMode('student')">✏️ Student</button>
+    <button class="mode-btn" onclick="switchMode('teacher')">📋 Teacher View</button>
+  </div>
+
+  <!-- STUDENT VIEW -->
+  <div id="studentView">
+
+    <div class="card">
+      <div class="section-label label-blue">Before you start</div>
+      <h2>Your name</h2>
+      <input type="text" class="name-input" id="studentName" placeholder="Enter your name...">
+    </div>
+
+    <!-- TASK 1 -->
+    <div class="card" id="task1card">
+      <div class="section-label label-blue">Task 1</div>
+      <h2>Record yourself ✨</h2>
+      <p>Record a voice message or write your self-introduction below. Use the 5-point structure. Speak naturally — don't read from notes. Duration: 1.5–2 minutes.</p>
+
+      <div class="record-area">
+        <button class="record-btn" id="recordBtn" onclick="toggleRecord()">🎙️</button>
+        <div class="timer" id="timer">0:00</div>
+        <div class="record-status" id="recordStatus">Tap to start recording</div>
+      </div>
+
+      <p style="text-align:center; font-size:0.8rem; color:var(--text2); margin-bottom:12px;">— or write your introduction below —</p>
+
+      <textarea class="intro-textarea" id="introText" placeholder="My name is ... I'm originally from ..."></textarea>
+
+      <div class="progress-wrap">
+        <div class="progress-label"><span>Checklist</span><span id="checkProgress">0 / 5</span></div>
+        <div class="progress-bar"><div class="progress-fill" id="checkBar" style="width:0%"></div></div>
+      </div>
+
+      <ul class="checklist-mini">
+        <li><div class="chk-box" onclick="toggleCheck(this, 0)"></div> Name & location</li>
+        <li><div class="chk-box" onclick="toggleCheck(this, 1)"></div> Current position & aircraft types</li>
+        <li><div class="chk-box" onclick="toggleCheck(this, 2)"></div> Education & certification</li>
+        <li><div class="chk-box" onclick="toggleCheck(this, 3)"></div> Other airlines (if any)</li>
+        <li><div class="chk-box" onclick="toggleCheck(this, 4)"></div> Additional skills / interests</li>
+      </ul>
+    </div>
+
+    <!-- TASK 2 -->
+    <div class="card">
+      <div class="section-label label-gold">Task 2</div>
+      <h2>Learn these by heart 📚</h2>
+      <p>You must be able to say these instantly, without hesitation. Mark each one when you feel confident.</p>
+
+      <div class="section-label label-blue" style="margin-top:4px;">Seatbelts</div>
+      <div class="phrase-card" id="ph0">
+        <div class="phrase-row">
+          <div class="phrase-text">Your seatbelt must be <strong>fastened and tightened</strong> whenever the "Fasten Seatbelt" sign is on.</div>
+          <button class="mem-btn" onclick="markPhrase(this, 0)">Got it</button>
+        </div>
+      </div>
+      <div class="phrase-card" id="ph1">
+        <div class="phrase-row">
+          <div class="phrase-text">To fasten: <strong>insert the metal tip into the buckle</strong> and tighten the strap. To release: <strong>lift the buckle cover</strong>.</div>
+          <button class="mem-btn" onclick="markPhrase(this, 1)">Got it</button>
+        </div>
+      </div>
+      <div class="phrase-card" id="ph2">
+        <div class="phrase-row">
+          <div class="phrase-text">Infant belt: fasten on baby's waist → <strong>thread your own belt into the loop</strong> → belt must fit tightly.</div>
+          <button class="mem-btn" onclick="markPhrase(this, 2)">Got it</button>
+        </div>
+      </div>
+
+      <div class="section-label label-gold" style="margin-top:8px;">Oxygen Masks</div>
+      <div class="phrase-card" id="ph3">
+        <div class="phrase-row"><div class="phrase-text">1. Masks <strong>drop down from the overhead panels</strong>.</div><button class="mem-btn" onclick="markPhrase(this, 3)">Got it</button></div>
+      </div>
+      <div class="phrase-card" id="ph4">
+        <div class="phrase-row"><div class="phrase-text">2. <strong>Pull the mask towards you</strong> to activate the oxygen supply.</div><button class="mem-btn" onclick="markPhrase(this, 4)">Got it</button></div>
+      </div>
+      <div class="phrase-card" id="ph5">
+        <div class="phrase-row"><div class="phrase-text">3. <strong>Secure over nose and mouth</strong>, breathe normally.</div><button class="mem-btn" onclick="markPhrase(this, 5)">Got it</button></div>
+      </div>
+      <div class="phrase-card" id="ph6">
+        <div class="phrase-row"><div class="phrase-text">4. ⭐ Put on <strong>YOUR mask FIRST</strong> before helping others.</div><button class="mem-btn" onclick="markPhrase(this, 6)">Got it</button></div>
+      </div>
+
+      <div class="section-label label-red" style="margin-top:8px;">Fire & Smoke Equipment</div>
+      <div class="phrase-card" id="ph7">
+        <div class="phrase-row"><div class="phrase-text"><strong>Dragger smoke hoods</strong> — protective breathing equipment for crew.</div><button class="mem-btn" onclick="markPhrase(this, 7)">Got it</button></div>
+      </div>
+      <div class="phrase-card" id="ph8">
+        <div class="phrase-row"><div class="phrase-text"><strong>BCF halon extinguishers</strong> (portable) + waste-bin extinguishers (fixed).</div><button class="mem-btn" onclick="markPhrase(this, 8)">Got it</button></div>
+      </div>
+      <div class="phrase-card" id="ph9">
+        <div class="phrase-row"><div class="phrase-text"><strong>Crash axe</strong> — to get to source of fire / crash bulkheads in smoldering fire.</div><button class="mem-btn" onclick="markPhrase(this, 9)">Got it</button></div>
+      </div>
+      <div class="phrase-card" id="ph10">
+        <div class="phrase-row"><div class="phrase-text"><strong>Fire gloves</strong> — hot/sharp objects. <strong>Flashlight</strong> — smoke/dark. <strong>Megaphone</strong> — instructions.</div><button class="mem-btn" onclick="markPhrase(this, 10)">Got it</button></div>
+      </div>
+    </div>
+
+    <button class="submit-btn" onclick="submitHomework()">Отправить результаты ✈️</button>
+
+    <div class="success-screen" id="successScreen">
+      <span class="success-plane">✈️</span>
+      <h2>Well done!</h2>
+      <p>Your homework has been submitted.<br>See you at the next lesson!</p>
+    </div>
+
+  </div>
+
+  <!-- TEACHER VIEW -->
+  <div id="teacherView" style="display:none;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+      <div style="font-family:'Playfair Display',serif; font-size:1.2rem; color:var(--deep2);">Submitted homework</div>
+      <button class="clear-btn" onclick="clearResults()">Clear all</button>
+    </div>
+    <div id="resultsList"></div>
+  </div>
+
+</div>
+
+<script>
+// State
+let isRecording = false;
+let mediaRecorder = null;
+let audioChunks = [];
+let audioBlob = null;
+let timerInterval = null;
+let seconds = 0;
+let checks = [false,false,false,false,false];
+let phrases = new Array(11).fill(false);
+
+const phraseLabels = [
+  'Seatbelt rule','Fasten/release','Infant belt',
+  'Masks drop','Pull mask','Secure mask','Mask FIRST',
+  'Smoke hoods','Extinguishers','Crash axe','Gloves/Flashlight/Megaphone'
+];
+
+function switchMode(mode) {
+  document.querySelectorAll('.mode-btn').forEach((b,i) => {
+    b.classList.toggle('active', (i===0 && mode==='student') || (i===1 && mode==='teacher'));
+  });
+  document.getElementById('studentView').style.display = mode==='student' ? 'block' : 'none';
+  document.getElementById('teacherView').style.display = mode==='teacher' ? 'block' : 'none';
+  if (mode === 'teacher') renderResults();
+}
+
+// RECORDING
+async function toggleRecord() {
+  if (!isRecording) {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({audio: true});
+      mediaRecorder = new MediaRecorder(stream);
+      audioChunks = [];
+      mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
+      mediaRecorder.onstop = () => {
+        audioBlob = new Blob(audioChunks, {type: 'audio/webm'});
+        document.getElementById('recordStatus').textContent = '✅ Recording saved! (' + formatTime(seconds) + ')';
+      };
+      mediaRecorder.start();
+      isRecording = true;
+      seconds = 0;
+      document.getElementById('recordBtn').classList.add('recording');
+      document.getElementById('recordBtn').textContent = '⏹️';
+      document.getElementById('timer').style.display = 'block';
+      document.getElementById('recordStatus').textContent = 'Recording... tap to stop';
+      timerInterval = setInterval(() => {
+        seconds++;
+        document.getElementById('timer').textContent = formatTime(seconds);
+      }, 1000);
+    } catch(e) {
+      document.getElementById('recordStatus').textContent = '⚠️ Microphone not available — use the text field below.';
+    }
+  } else {
+    mediaRecorder.stop();
+    mediaRecorder.stream.getTracks().forEach(t => t.stop());
+    clearInterval(timerInterval);
+    isRecording = false;
+    document.getElementById('recordBtn').classList.remove('recording');
+    document.getElementById('recordBtn').textContent = '🎙️';
+    document.getElementById('timer').style.display = 'none';
+  }
+}
+
+function formatTime(s) {
+  return Math.floor(s/60) + ':' + String(s%60).padStart(2,'0');
+}
+
+// CHECKLIST
+function toggleCheck(el, idx) {
+  checks[idx] = !checks[idx];
+  el.classList.toggle('checked', checks[idx]);
+  el.textContent = checks[idx] ? '✓' : '';
+  const done = checks.filter(Boolean).length;
+  document.getElementById('checkProgress').textContent = done + ' / 5';
+  document.getElementById('checkBar').style.width = (done/5*100) + '%';
+}
+
+// PHRASES
+function markPhrase(btn, idx) {
+  phrases[idx] = true;
+  btn.classList.add('done');
+  btn.textContent = '✓';
+  document.getElementById('ph'+idx).classList.add('memorized');
+}
+
+// SUBMIT
+function submitHomework() {
+  const name = document.getElementById('studentName').value.trim();
+  if (!name) { alert('Please enter your name first!'); return; }
+
+  const introText = document.getElementById('introText').value.trim();
+  const hasAudio = !!audioBlob;
+
+  const result = {
+    id: Date.now(),
+    name,
+    date: new Date().toLocaleString('en-GB', {day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}),
+    checks: [...checks],
+    phrases: [...phrases],
+    introText,
+    hasAudio,
+    audioData: null,
+    aiFeedback: null
+  };
+
+  // Save audio as base64 if available
+  if (audioBlob) {
+    const reader = new FileReader();
+    reader.onload = () => {
+      result.audioData = reader.result;
+      saveAndShow(result);
+    };
+    reader.readAsDataURL(audioBlob);
+  } else {
+    saveAndShow(result);
+  }
+}
+
+function saveAndShow(result) {
+  const results = JSON.parse(localStorage.getItem('hw_results') || '[]');
+  results.unshift(result);
+  localStorage.setItem('hw_results', JSON.stringify(results));
+
+  // Send results to Telegram
+  sendToTelegram(result);
+
+  // Send audio if available
+  if (audioBlob) {
+    sendAudioToTelegram(audioBlob, result.name);
+  }
+
+  document.getElementById('task1card').style.display = 'none';
+  document.querySelector('.card:nth-child(2)').style.display = 'none';
+  document.querySelector('.submit-btn').style.display = 'none';
+  document.getElementById('successScreen').classList.add('show');
+
+  // Trigger AI feedback in background
+  if (result.introText) {
+    getAIFeedback(result.id, result.introText);
+  }
+}
+
+// AI FEEDBACK
+async function getAIFeedback(id, text) {
+  try {
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: 'You are an English language teacher reviewing a flight attendant student\'s self-introduction. Give brief, encouraging, specific feedback. Mention: (1) what was done well, (2) 1-2 specific grammar or vocabulary improvements, (3) whether the 5-point structure was followed. Keep it under 120 words. Be warm and professional.',
+        messages: [{ role: 'user', content: 'Please review this self-introduction written by a flight attendant student:\n\n' + text }]
+      })
+    });
+    const data = await response.json();
+    const feedback = data.content?.[0]?.text || '';
+    if (feedback) {
+      const results = JSON.parse(localStorage.getItem('hw_results') || '[]');
+      const idx = results.findIndex(r => r.id === id);
+      if (idx !== -1) {
+        results[idx].aiFeedback = feedback;
+        localStorage.setItem('hw_results', JSON.stringify(results));
+      }
+    }
+  } catch(e) { /* silent fail */ }
+}
+
+
+// TELEGRAM CONFIG
+const TELEGRAM_BOT_TOKEN = '5163958615:AAGehgzKYfvpL21JRKlgLIeKEmhtSjry9FY';
+const TELEGRAM_CHAT_ID = '1044842901';
+
+// SEND TO TELEGRAM
+async function sendToTelegram(result) {
+  const checksDone = result.checks.filter(Boolean).length;
+  const phrasesDone = result.phrases.filter(Boolean).length;
+
+  const checklistLabels = [
+    'Name & location',
+    'Current position & aircraft',
+    'Education & certification',
+    'Other airlines',
+    'Skills / interests'
+  ];
+
+  const learnedPhrases = phraseLabels
+    .map((p, i) => result.phrases[i] ? `✅ ${p}` : `❌ ${p}`)
+    .join('\n');
+
+  const checklist = checklistLabels
+    .map((p, i) => result.checks[i] ? `✅ ${p}` : `❌ ${p}`)
+    .join('\n');
+
+  const message = `
+✈️ NEW HOMEWORK SUBMISSION
+
+👤 Name: ${result.name}
+📅 Date: ${result.date}
+
+📝 INTRODUCTION:
+${result.introText || 'No text provided'}
+
+📋 CHECKLIST (${checksDone}/5):
+${checklist}
+
+📚 PHRASES (${phrasesDone}/11):
+${learnedPhrases}
+
+🎙️ Audio Recording:
+${result.hasAudio ? 'Yes' : 'No'}
+`;
+
+  try {
+    await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        chat_id: TELEGRAM_CHAT_ID,
+        text: message
+      })
+    });
+  } catch (err) {
+    console.error('Telegram send error:', err);
+  }
+}
+
+// SEND AUDIO TO TELEGRAM
+async function sendAudioToTelegram(audioBlob, studentName) {
+  try {
+    const formData = new FormData();
+
+    formData.append('chat_id', TELEGRAM_CHAT_ID);
+
+    const audioFile = new File(
+      [audioBlob],
+      `${studentName || 'student'}-recording.webm`,
+      { type: 'audio/webm' }
+    );
+
+    formData.append('document', audioFile);
+    formData.append(
+      'caption',
+      `🎙️ Audio recording from ${studentName || 'student'}`
+    );
+
+    await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendDocument`, {
+      method: 'POST',
+      body: formData
+    });
+
+  } catch (err) {
+    console.error('Audio send error:', err);
+  }
+}
+
+
+
+// RENDER RESULTS
+function renderResults() {
+  const results = JSON.parse(localStorage.getItem('hw_results') || '[]');
+  const el = document.getElementById('resultsList');
+
+  if (!results.length) {
+    el.innerHTML = '<div class="results-empty"><span class="big-icon">📭</span><p>No submissions yet.</p></div>';
+    return;
+  }
+
+  el.innerHTML = results.map(r => {
+    const checksDone = r.checks.filter(Boolean).length;
+    const phrasesDone = r.phrases.filter(Boolean).length;
+    const total = checksDone + phrasesDone;
+    const max = 5 + 11;
+    const pct = Math.round(total/max*100);
+    const scoreClass = pct >= 80 ? 'score-high' : pct >= 50 ? 'score-mid' : 'score-low';
+    const scoreLabel = pct >= 80 ? '🌟 Great' : pct >= 50 ? '👍 OK' : '📝 Needs work';
+
+    const phraseItems = phraseLabels.map((label, i) =>
+      `<span class="phrase-tag ${r.phrases[i] ? 'done' : ''}">${r.phrases[i] ? '✓' : '✗'} ${label}</span>`
+    ).join('');
+
+    const audioSection = r.audioData
+      ? `<div class="result-section"><div class="result-section-title">🎙️ Audio recording</div><audio controls src="${r.audioData}" style="width:100%;margin-top:4px;border-radius:8px;"></audio></div>`
+      : '';
+
+    const introSection = r.introText
+      ? `<div class="result-section"><div class="result-section-title">📝 Written introduction</div><div class="result-text">${r.introText}</div></div>`
+      : '';
+
+    const aiFeedback = r.aiFeedback
+      ? `<div class="ai-feedback"><div class="ai-feedback-title">✨ AI Feedback</div><div class="ai-feedback-text">${r.aiFeedback}</div></div>`
+      : (r.introText ? `<div class="ai-feedback"><div class="ai-feedback-title">✨ AI Feedback</div><div class="ai-loading">Generating feedback...</div></div>` : '');
+
+    return `
+      <div class="result-card">
+        <div class="result-header">
+          <div>
+            <div class="result-name">${r.name}</div>
+            <div class="result-date">${r.date}</div>
+          </div>
+          <div class="result-score ${scoreClass}">${scoreLabel} — ${pct}%</div>
+        </div>
+        <div class="result-section">
+          <div class="result-section-title">Self-introduction checklist (${checksDone}/5)</div>
+          <div class="phrases-done">
+            ${['Name & location','Position & aircraft','Education','Other airlines','Skills/interests'].map((l,i) =>
+              `<span class="phrase-tag ${r.checks[i] ? 'done' : ''}">${r.checks[i]?'✓':'✗'} ${l}</span>`
+            ).join('')}
+          </div>
+        </div>
+        ${audioSection}
+        ${introSection}
+        <div class="result-section">
+          <div class="result-section-title">Phrases learned (${phrasesDone}/11)</div>
+          <div class="phrases-done">${phraseItems}</div>
+        </div>
+        ${aiFeedback}
+      </div>`;
+  }).join('');
+}
+
+function clearResults() {
+  if (confirm('Clear all submitted homework?')) {
+    localStorage.removeItem('hw_results');
+    renderResults();
+  }
+}
+</script>
+</body>
+</html>
